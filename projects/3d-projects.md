@@ -2,8 +2,8 @@
 
 ## Iji Kataiser - Iji
 - Title: Iji Kataiser - Iji
-- Description: Fan art of the protagonist from Iji, modelled, textured, rigged and posed by hand over about five days. Game ready at 55K triangles with three 2K textures, with facial expressions driven by bones and shape keys.
-- Media: [images/IjiMain.webp, images/IjiGameReady.webp, images/IjiTris.webp, images/IjiExpressions.webp]
+- Description: Fan art of the protagonist from Iji, modelled, textured, rigged and posed by hand over about five days. Game ready at 55K triangles with three 2K textures, with facial expressions driven by bones and shape keys. The Nanogun is built out from the black rectangle with grips that the game shows, so the surface detail is interpreted.
+- Media: [images/IjiMain.webp, images/IjiGameReady.webp, images/IjiTris.webp, images/IjiExpressions.webp, images/IjiNanogun.webp]
 - Software: Blender, Substance Painter, ZBrush
 - ArtStation: https://www.artstation.com/artwork/RqDN9O
 
