@@ -171,21 +171,17 @@ export function createUnifiedProjectCard(project: Project, id: number, options: 
         : '';
     const labelTags = [privateTag, languages, software, engine].join('');
     return `<article class="project-card" data-project-id="${id}" tabindex="0" aria-label="Open ${escapeHtml(project.title)}">
-        <div class="xp-titlebar xp-focus-bar" aria-hidden="true">${icon('folder', 16)}<span class="xp-title">${escapeHtml(project.title)}</span><div class="xp-window-controls"><button class="xp-focus-min" type="button" aria-label="Minimize" tabindex="-1"><span class="xp-glyph-min"></span></button><button class="xp-focus-max" type="button" aria-label="Maximize" tabindex="-1"><span class="xp-glyph-max"></span></button><button class="xp-focus-close xp-close" type="button" aria-label="Close" tabindex="-1"><span class="xp-glyph-close"></span></button></div></div>
-        <div class="project-badges">${linkTags}${labelTags}</div>
-        <div class="project-media">${renderMedia(project, id)}</div>
-        <div class="project-info"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p></div></article>`;
+        <div class="xp-titlebar xp-focus-bar">${icon('folder', 16)}<span class="xp-title">${escapeHtml(project.title)}</span><div class="xp-window-controls"><button class="xp-focus-min" type="button" aria-label="Minimize"><span class="xp-glyph-min"></span></button><button class="xp-focus-max" type="button" aria-label="Maximize"><span class="xp-glyph-max"></span></button><button class="xp-focus-close xp-close" type="button" aria-label="Close"><span class="xp-glyph-close"></span></button></div></div>
+        <div class="project-body">
+            <div class="project-badges">${linkTags}${labelTags}</div>
+            <div class="project-media">${renderMedia(project, id)}</div>
+            <div class="project-info"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p></div>
+        </div></article>`;
 }
-export function initNameAnimation(): void {
-    const heading = document.querySelector<HTMLElement>('#name-display h1');
-    const indicator = document.querySelector<HTMLElement>('.name-indicator');
-    if (!heading || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // The blinking caret is a child of the heading. Rewriting innerHTML would drop it, which also
-    // collapsed the line box (and so the page height) every time the name changed, so keep the
-    // element and re-append it after each paint.
-    const caret = heading.querySelector('.cursor');
-    const paint = (markup: string): void => { heading.innerHTML = markup; if (caret) heading.append(caret); };
-    const names = ['Ubeid Hussein', 'Ultikynnys', 'R60D'];
+export function initNameAnimation(heading: HTMLElement, indicator: HTMLElement): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hero = document.querySelector<HTMLElement>('.home #name-display h1');
+    const names = [heading.textContent ?? 'Ubeid Hussein', 'Ultikynnys', 'R60D'];
     const SCRAMBLE_STEP_MS = 40;     // time each character takes to resolve; sets the total solve time
     const SCRAMBLE_FLICKER_MS = 10;  // how often unresolved characters re-randomise; lower flickers faster
     // Every character the pixel font actually draws (read from fonts/pressstart2p.ttf's cmap + glyf
@@ -228,33 +224,45 @@ export function initNameAnimation(): void {
     window.setInterval(() => {
         index = (index + 1) % names.length;
         const target = names[index];
+        if (hero) {
+            hero.classList.toggle('is-alias', index !== 0);
+            hero.setAttribute('aria-label', target);
+        }
         // Resolve position is derived from elapsed time, so the flicker rate can change without
         // changing how long the name takes to solve.
         const started = performance.now();
         const timer = window.setInterval(() => {
             const position = Math.min(target.length, Math.floor((performance.now() - started) / SCRAMBLE_STEP_MS));
             // Unresolved characters show as white glyphs on black pixel-font squares.
-            const noise = Array.from({ length: target.length - position }, () => `<span class="name-scramble">${escapeHtml(nextScrambleChar())}</span>`).join('');
-            paint(escapeHtml(target.slice(0, position)) + noise);
-            if (position >= target.length) { clearInterval(timer); paint(escapeHtml(target)); }
+            const glyphs = Array.from(target, (char, i) =>
+                i < position || char === ' ' ? escapeHtml(char)
+                    : `<span class="name-scramble">${escapeHtml(nextScrambleChar())}</span>`
+            );
+            heading.innerHTML = glyphs.join('');
+            if (hero) hero.innerHTML = glyphs.map(glyph => glyph === ' ' ? '<br>' : glyph).join('');
+            if (position >= target.length) clearInterval(timer);
         }, SCRAMBLE_FLICKER_MS);
-        if (indicator) indicator.textContent = index === 0 ? 'Full name' : 'Alias';
+        indicator.textContent = index === 0 ? 'Full name' : 'Alias';
     }, 8000);
 }
 export function setupProjectExpansion(): void {
     const container = document.getElementById('projects-container');
     if (!container) return;
-    const TASKBAR = 30;
+    let scrollPosition = 0;
     let expanded: HTMLElement | null = null;
     const close = () => {
         if (expanded) {
+            const maxButton = expanded.querySelector<HTMLElement>('.xp-focus-max');
+            if (maxButton) setMaximizeGlyph(maxButton, false);
             expanded.classList.remove('expanded', 'win-maximized');
             expanded.style.left = ''; expanded.style.top = ''; expanded.style.width = ''; expanded.style.height = '';
         }
+        const restoreScroll = Boolean(expanded);
         expanded = null;
         container.classList.remove('has-expanded');
         document.getElementById('overlay')?.classList.remove('active');
         document.body.classList.remove('body-no-scroll');
+        if (restoreScroll) window.scrollTo(0, scrollPosition);
         limitBadgeRows();
         fitProjectHeadings();
     };
@@ -263,7 +271,7 @@ export function setupProjectExpansion(): void {
         if (!(target instanceof Element) || target.closest('a, button, video, iframe') || document.body.classList.contains('yasuo-mode-active')) return;
         const card = target.closest<HTMLElement>('.project-card');
         if (!card || card === expanded) return;
-        close(); expanded = card;
+        close(); scrollPosition = window.scrollY; expanded = card;
         card.classList.add('expanded'); container.classList.add('has-expanded');
         // Open as a floating window centred over the desktop, above the taskbar.
         const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
@@ -307,7 +315,7 @@ export function setupProjectExpansion(): void {
         if (!drag || !expanded || event.pointerId !== drag.id) return;
         const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         expanded.style.left = `${clamp(event.clientX - drag.dx, 0, vw - expanded.offsetWidth)}px`;
-        expanded.style.top = `${clamp(event.clientY - drag.dy, 0, vh - TASKBAR - expanded.offsetHeight)}px`;
+        expanded.style.top = `${clamp(event.clientY - drag.dy, 0, vh - expanded.offsetHeight)}px`;
     });
     const endDrag = (event: PointerEvent) => {
         if (!drag || event.pointerId !== drag.id) return;
@@ -373,6 +381,15 @@ export function fitProjectHeadings(): void {
 }
 export async function initPortfolio(file: string, options: CardOptions): Promise<void> {
     const container = element('projects-container');
+    container.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement) || !image.matches('.project-media > img')) return;
+        const fallback = document.createElement('div');
+        fallback.className = 'media-placeholder';
+        fallback.setAttribute('role', 'img');
+        fallback.setAttribute('aria-label', image.alt);
+        image.replaceWith(fallback);
+    }, true);
     try {
         const { projects } = parseMarkdown(await fetchText(file));
         projects.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity));
@@ -412,8 +429,6 @@ export function initSecretMode(): void {
     let timer = 0;
     let slices = 0;
     let finished = 0;
-    let catKills = 0;                 // cats sliced during the current activation
-    let catMilestonePlayed = false;   // the over-ten-cats voiceline fires once per minigame
     const play = (file: string, scale = 1) => { const clip = new Audio(file); const level = window.xpVolume?.(); if (typeof level === 'number') clip.volume = Math.min(1, Math.max(0, level * scale)); void clip.play().catch(() => undefined); };
     const indicator = document.createElement('img');
     indicator.id = 'yasuo-mode-indicator'; indicator.src = 'images/yasuo.webp'; indicator.alt = 'Yasuo Mode Active';
@@ -421,7 +436,6 @@ export function initSecretMode(): void {
     const setActive = (on: boolean) => {
         document.body.classList.toggle('yasuo-mode-active', on);
         indicator.classList.toggle('active', on);
-        if (on) { catKills = 0; catMilestonePlayed = false; }
     };
     let endTimer = 0;
     // Guarded: a queued end and a manual end can race, and every replay double-plays the voiceline.
@@ -490,17 +504,12 @@ export function initSecretMode(): void {
     };
     // A nyan cat is a free target: same blade, but it is airborne, so it just splits and falls.
     const sliceCat = (cat: HTMLElement): void => {
-        play(`audio/Yasuo_Original_BasicAttack_${Math.floor(Math.random() * 4)}.ogg`);
         const box = cat.getBoundingClientRect();
         slashAt(box.left + box.width / 2, box.top + box.height / 2);
         // Hold the cat still where it was hit; the halves replace it once they appear.
         cat.style.animationPlayState = 'paused';
         const frozen = freezeFrame(cat as HTMLImageElement);
-        // Past ten cats in one minigame, Yasuo has a line about it - played once per activation.
-        if (++catKills > 10 && !catMilestonePlayed) { catMilestonePlayed = true; play('audio/Yasuo_Original_Move_13.ogg', 0.5); }
         window.setTimeout(() => {
-            play(`audio/metal${Math.floor(Math.random() * 5) + 1}.ogg`);
-            play('audio/cat-meow.ogg', 0.25);   // the cat's death meow sits well under the blade and impact
             flashAt(box.left + box.width / 2, box.top + box.height / 2, flashSpan(box.width, box.height), Math.atan2(box.height, box.width) * (180 / Math.PI));
             bloodMist(box);
             for (const isTop of [true, false]) {

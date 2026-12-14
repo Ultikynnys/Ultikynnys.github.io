@@ -11,8 +11,8 @@ test('all page entries use compiled scripts without inline executable code', () 
         assert.doesNotMatch(html, /\bon\w+\s*=/i, file);
         assert.doesNotMatch(html, /<script\s*>/i, file);
         if (file === 'footer.html') continue;
-        assert.match(html, /styles\/xp\.css/, file);
-        assert.match(html, /dist\/scripts\/desktop\.js/, file);
+        assert.match(html, /styles\/graphic\.css/, file);
+        assert.match(html, /dist\/scripts\/(?:portfolio|cv)\.js/, file);
         for (const match of html.matchAll(/<script[^>]+src="(dist\/[^" ]+)"/g)) assert.ok(readFileSync(match[1]).length > 0);
     }
     assert.ok(!readdirSync('scripts').some(file => /\.(?:js|mjs|cjs)$/.test(file)));

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="xp-desktop">
+<html lang="en" class="folio">
 
 <head>
     <meta charset="UTF-8">
@@ -8,31 +8,29 @@
     <title data-header="page-title">Loading...</title>
     <link rel="stylesheet" href="styles/styles.css">
     <link rel="stylesheet" href="styles/font-awesome-subset.css">
-    <link rel="stylesheet" href="styles/xp.css">
-    <script defer src="dist/scripts/desktop.js"></script>
+    <link rel="stylesheet" href="styles/graphic.css">
 </head>
 
 <body class="portfolio-programming">
     <!-- Overlay for expanded project -->
     <div class="overlay" id="overlay"></div>
 
-    <!-- Social ribbon will be inserted here by the script -->
-
-    <header>
+    <header id="name-display">
         <div class="header-content">
-            <div id="name-display" class="dynamic-name-container">
-                <div class="name-indicator">Full name</div>
-                <h1>Ubeid Hussein<span class="cursor"></span></h1>
-            </div>
+            <h1>Programming</h1>
             <p class="subtitle" data-header="subtitle"></p>
             <div class="bio">
                 <p class="bio-nonfull" data-header="bio-nonfull"></p>
                 <p class="bio-full" data-header="bio-full"></p>
             </div>
         </div>
+        <div class="hero-meta">
+            <a href="#work">&darr; &nbsp; View projects</a>
+            <a href="https://ultikynnys.github.io/UltiPixelizer/" class="credit">[ Programming ] &nbsp; UltiPixelizer</a>
+        </div>
     </header>
 
-    <main>
+    <main id="work">
         <div class="portfolio-grid" id="projects-container">
             <!-- Projects will be loaded here -->
         </div>

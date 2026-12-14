@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="xp-desktop">
+<html lang="en" class="resume">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="ui.pageTitle">Ubeid Hussein - CV</title>
+    <link rel="preload" href="fonts/tahoma.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/tahoma-bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles/font-awesome-subset.css" />
     <style>
         .language-toggle {
@@ -577,13 +579,46 @@
             margin-bottom: 5px;
         }
 
+        @font-face {
+            font-family: "CV Tahoma";
+            src: url("fonts/tahoma.woff2") format("woff2");
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: "CV Tahoma";
+            src: url("fonts/tahoma-bold.woff2") format("woff2");
+            font-weight: 700;
+        }
+        @media screen {
+            .page {
+                max-width: 100%;
+                margin: 25px auto;
+                font-family: "CV Tahoma", Tahoma, sans-serif;
+                color: #172442;
+                line-height: 1.5;
+            }
+            .page, .page * { box-sizing: border-box; }
+        }
+        @media screen and (max-width: 700px) {
+            .page { width: 100%; min-height: 0; overflow-wrap: anywhere; }
+            .page .main-content h1 { font-size: 20px; }
+            .page .profile-image { position: static; margin-bottom: 10px; }
+            .page .main-content { padding: 12px; }
+            .page .programming-skills-showcase { grid-template-columns: 1fr; }
+        }
         @media print {
+            /* Keep the original A4 metrics independent of the screen theme. */
+            *, *::before, *::after { box-sizing: border-box; }
+            .xp-doc-toolbar { display: none; }
             html, body {
                 margin: 0;
                 padding: 0;
             }
             body {
                 background-color: #fff;
+                color: #172442;
+                font-family: "CV Tahoma", Tahoma, sans-serif;
+                line-height: 1.5;
                 font-size: 9pt;
             }
             .page {
@@ -833,17 +868,18 @@
             font-weight: 500;
         }
     </style>
-    <link rel="stylesheet" href="styles/xp.css">
-    <script defer src="dist/scripts/desktop.js"></script>
+    <link rel="stylesheet" href="styles/graphic.css" media="screen">
 </head>
 <body>
     <div class="xp-doc-toolbar">
+        <a href="index.html" class="portfolio-link">Portfolio</a>
         <div class="cv-toggle">
             <span class="toggle-programming active" data-action="cv" data-value="programming" data-i18n="ui.cvToggle.programming"></span>
             <span class="toggle-3d" data-action="cv" data-value="3d" data-i18n="ui.cvToggle.3d"></span>
             <span class="toggle-gamedev" data-action="cv" data-value="gamedev" data-i18n="ui.cvToggle.gamedev"></span>
         </div>
 
+        <div class="cv-actions">
         <div class="language-toggle">
             <span class="toggle-fi active" data-action="language" data-value="finnish" data-i18n="ui.lang.fi"></span>
             <span class="toggle-en" data-action="language" data-value="english" data-i18n="ui.lang.en"></span>
@@ -852,6 +888,7 @@
         <button class="print-button" type="button">
             <i class="fas fa-print" aria-hidden="true"></i><span data-i18n="ui.print"></span>
         </button>
+        </div>
     </div>
 
     <div class="page primary-page selectable">

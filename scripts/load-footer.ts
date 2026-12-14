@@ -9,18 +9,14 @@ export async function loadFooter(): Promise<void> {
         const text = footer?.querySelector('.footer-text');
 
         const CATS_FOR_MS = 20000;  // keep spawning cats for 20s
-        const FADE_AT_MS = 20000;   // the 25s clip starts fading at 20s
-        const FADE_MS = 5000;       // ...down to silence at 25s
+        const EFFECT_DURATION_MS = 25120;
         const CAT_LIFE_MS = 3500;
         const SPAWN_EVERY_MS = 600;
-        const VOLUME_SCALE = 0.1;   // nyan sits well below the tray level, and follows it live
         const TRIPLE_MS = 500;      // three clicks within this window arm the secret
-        const nyanVolume = (): number => (window.xpVolume?.() ?? 1) * VOLUME_SCALE;
 
         let active = false;
         let clicks = 0;
         let clickTimer = 0;
-        let audio: HTMLAudioElement | null = null;
         let timers: number[] = [];
         const cats = new Set<HTMLImageElement>();
 
@@ -39,7 +35,6 @@ export async function loadFooter(): Promise<void> {
             window.clearTimeout(clickTimer);
             for (const id of timers) { window.clearTimeout(id); window.clearInterval(id); }
             timers = [];
-            audio?.pause();
             for (const image of cats) image.remove();
             cats.clear();
             text?.classList.remove('rainbow-text');
@@ -48,23 +43,12 @@ export async function loadFooter(): Promise<void> {
         const start = (): void => {
             active = true;
             text?.classList.add('rainbow-text');
-            if (!audio) { audio = new Audio('audio/nyan.ogg'); audio.preload = 'auto'; }
-            audio.currentTime = 0;
-            audio.volume = nyanVolume();
-            void audio.play().catch(() => { /* Autoplay can be withheld, or the clip is unavailable. */ });
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 spawnCat();
                 const spawner = window.setInterval(spawnCat, SPAWN_EVERY_MS);
                 timers.push(spawner, window.setTimeout(() => window.clearInterval(spawner), CATS_FOR_MS));
             }
-            // Follow the tray volume live, and fade the last five seconds of the clip to silence.
-            timers.push(window.setInterval(() => {
-                if (!audio) return;
-                const t = audio.currentTime * 1000;
-                const fade = t <= FADE_AT_MS ? 1 : Math.max(0, 1 - (t - FADE_AT_MS) / FADE_MS);
-                audio.volume = Math.max(0, Math.min(1, nyanVolume() * fade));
-            }, 100));
-            timers.push(window.setTimeout(stop, FADE_AT_MS + FADE_MS + 120));
+            timers.push(window.setTimeout(stop, EFFECT_DURATION_MS));
         };
 
         // Three clicks within a short window arm the secret; a single click switches it off.

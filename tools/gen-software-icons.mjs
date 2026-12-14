@@ -19,17 +19,14 @@ const recolour = (body) => body.replace(/fill="(?!currentColor)[^"]*"/g, 'fill="
 const blender = simple.icons.blender;
 if (!blender) throw new Error('simple-icons has no blender icon');
 
-// Substance Painter — theSVG ships the "Pt" mark on a coloured tile. Keep only the mark (the
-// glyph path) and recolour it, so it reads as a monochrome icon on the notch like the others.
-// theSVG ships each Substance app as a dark rounded tile with lime "Pt"/"Ds" letters. Keep the
-// whole logo, in its real colours, so it reads as the app icon rather than bare letters.
+// Cut the Pt/Ds lettering out of the tile so the logo inherits the badge text colour.
 const substanceLogo = (id) => {
   const icon = thesvg.icons[id];
   if (!icon) throw new Error(`thesvg-color has no ${id}`);
   const tile = icon.body.match(/<path fill="#1e3101" d="([^"]+)"/);
   const mark = icon.body.match(/<path fill="#99e83f" d="([^"]+)"/);
   if (!tile || !mark) throw new Error(`${id} logo paths not found`);
-  return { viewBox: vb(thesvg, icon), body: `<path fill="#1e3101" d="${tile[1]}"/><path fill="#99e83f" d="${mark[1]}"/>` };
+  return { viewBox: vb(thesvg, icon), body: `<path fill="currentColor" fill-rule="evenodd" d="${tile[1]} ${mark[1]}"/>` };
 };
 
 // ZBrush — only the file-icons set carries a ZBrush glyph (a monochrome currentColor mark).

@@ -1,12 +1,13 @@
+import { mountNavigation } from './navigation';
 import { loadPageHeaders } from './load-headers';
 import { loadFooter } from './load-footer';
-import { initCarousels, initNameAnimation, initPortfolio, initSecretMode, loadLanguageColors, setupProjectExpansion, type CardOptions } from './portfolio-common';
+import { initCarousels, initPortfolio, initSecretMode, loadLanguageColors, setupProjectExpansion, type CardOptions } from './portfolio-common';
 
 document.addEventListener('DOMContentLoaded', () => {
     loadPageHeaders();
     void loadFooter();
     void loadLanguageColors();
-    initNameAnimation();
+    mountNavigation();
     initCarousels();
     initSecretMode();
     setupProjectExpansion();

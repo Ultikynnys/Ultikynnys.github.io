@@ -23,6 +23,7 @@ email = "Hussein.Ubeid@outlook.com"
   [social.email]
   url = "mailto:Hussein.Ubeid@outlook.com"
   label = "Email Me"
+  icon = "fas fa-envelope"
   class = "email-notch"
   external = false
 
@@ -39,7 +40,7 @@ email = "Hussein.Ubeid@outlook.com"
   class = "github-notch"
 
   [social.twitter]
-  url = "https://x.com/ultikynnys"
+  url = "https://x.com/dock_sock"
   label = "Twitter"
   icon = "fab fa-twitter"
   class = "twitter-notch"

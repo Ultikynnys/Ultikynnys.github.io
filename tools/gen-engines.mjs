@@ -11,12 +11,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const logos = require('@iconify-json/logos/icons.json');
 const simple = require('@iconify-json/simple-icons/icons.json');
 
-// name -> [collection, icon id, key, label]. Icons keep their own colours (Godot blue, Unreal U…);
-// monochrome ones inherit the chip's text colour via fill / currentColor.
+// name -> [collection, icon id, key, label]. Marks inherit the badge text colour.
 const SOURCES = [
   ['unity', logos, 'unity', 'unity', 'Unity'],
   ['unreal', logos, 'unrealengine-icon', 'unreal', 'Unreal Engine'],
-  ['godot', logos, 'godot-icon', 'godot', 'Godot'],
+  ['godot', simple, 'godotengine', 'godot', 'Godot'],
   ['source', simple, 'sourceengine', 'source', 'Source Engine'],
 ];
 const KEY = { unity: 'unity', unreal: 'unreal engine', godot: 'godot', source: 'source engine' };
@@ -27,7 +26,13 @@ function extract(collection, id) {
   const w = icon.width ?? collection.width ?? 24;
   const h = icon.height ?? collection.height ?? 24;
   const left = icon.left ?? 0, top = icon.top ?? 0;
-  return { viewBox: `${left} ${top} ${w} ${h}`, body: icon.body };
+  let body = icon.body;
+  if (id === 'unity') body = body.replace(/fill="[^"]+"/g, 'fill="currentColor"');
+  // Reinforce the outer rim to 1.3px at badge size without thickening the U.
+  if (id === 'unrealengine-icon') {
+    body += '<circle cx="128" cy="128" r="116" fill="none" stroke="currentColor" stroke-width="24"/>';
+  }
+  return { viewBox: `${left} ${top} ${w} ${h}`, body };
 }
 
 const entries = SOURCES.map(([id, collection, iconId, key, label]) => {
